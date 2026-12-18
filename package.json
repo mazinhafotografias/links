@@ -1,0 +1,14 @@
+{
+  "name": "mazinha-fotografias-links",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Página de links automática da Mazinha Fotografias sincronizada com o Banlek",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-banlek.mjs",
+    "dev": "node scripts/dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
