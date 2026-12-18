@@ -34,9 +34,22 @@ const els = {
   profileAvatar: document.getElementById('profile-avatar'),
   profileName: document.getElementById('profile-name'),
   linkWhatsapp: document.getElementById('link-whatsapp'),
+  navWhatsapp: document.getElementById('nav-whatsapp'),
+  footerWhatsapp: document.getElementById('footer-whatsapp'),
+  floatWhatsapp: document.getElementById('float-whatsapp'),
   linkInstagram: document.getElementById('link-instagram'),
   linkBanlek: document.getElementById('link-banlek'),
   linkFacebook: document.getElementById('link-facebook'),
+  navBar: document.getElementById('nav-bar'),
+  btnMobileNav: document.getElementById('btn-mobile-nav'),
+  mobileNavIcon: document.getElementById('mobile-nav-icon'),
+  btnScrollTop: document.getElementById('btn-scroll-top'),
+  footerYear: document.getElementById('footer-year'),
+  bgMusic: document.getElementById('background-music'),
+  btnMusicToggle: document.getElementById('btn-music-toggle'),
+  volumeSlider: document.getElementById('volume-slider'),
+  iconMusicOff: document.getElementById('icon-music-off'),
+  iconMusicOn: document.getElementById('icon-music-on'),
   searchInput: document.getElementById('search-input'),
   clearSearch: document.getElementById('clear-search'),
   filterChips: document.getElementById('filter-chips'),
@@ -198,15 +211,18 @@ function detectInitialStaffMode() {
 
 function applyProfile(profile) {
   if (!profile) return;
-  if (profile.name) els.profileName.textContent = profile.name;
-  if (profile.avatarUrl) els.profileAvatar.src = profile.avatarUrl;
+  if (profile.name && els.profileName) els.profileName.textContent = profile.name;
+  if (profile.avatarUrl && els.profileAvatar) els.profileAvatar.src = profile.avatarUrl;
   if (profile.whatsappUrl) {
-    els.linkWhatsapp.href = profile.whatsappUrl;
-    els.emptyWaBtn.href = profile.whatsappUrl;
+    if (els.linkWhatsapp) els.linkWhatsapp.href = profile.whatsappUrl;
+    if (els.navWhatsapp) els.navWhatsapp.href = profile.whatsappUrl;
+    if (els.footerWhatsapp) els.footerWhatsapp.href = profile.whatsappUrl;
+    if (els.floatWhatsapp) els.floatWhatsapp.href = profile.whatsappUrl;
+    if (els.emptyWaBtn) els.emptyWaBtn.href = profile.whatsappUrl;
   }
-  if (profile.instagramUrl) els.linkInstagram.href = profile.instagramUrl;
-  if (profile.banlekUrl) els.linkBanlek.href = profile.banlekUrl;
-  if (profile.facebookUrl) els.linkFacebook.href = profile.facebookUrl;
+  if (profile.instagramUrl && els.linkInstagram) els.linkInstagram.href = profile.instagramUrl;
+  if (profile.banlekUrl && els.linkBanlek) els.linkBanlek.href = profile.banlekUrl;
+  if (profile.facebookUrl && els.linkFacebook) els.linkFacebook.href = profile.facebookUrl;
 }
 
 function getSearchableString(ev) {
@@ -424,7 +440,84 @@ function render() {
   }
 }
 
+function initSiteChrome() {
+  if (els.footerYear) {
+    els.footerYear.textContent = String(new Date().getFullYear());
+  }
+
+  if (els.btnMobileNav && els.navBar) {
+    const closeNav = () => {
+      els.navBar.classList.remove('nav-mobile');
+      els.btnMobileNav.setAttribute('aria-expanded', 'false');
+      els.btnMobileNav.setAttribute('aria-label', 'Abrir menu');
+      if (els.mobileNavIcon) els.mobileNavIcon.textContent = '☰';
+    };
+
+    els.btnMobileNav.addEventListener('click', () => {
+      const open = els.navBar.classList.toggle('nav-mobile');
+      els.btnMobileNav.setAttribute('aria-expanded', String(open));
+      els.btnMobileNav.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+      if (els.mobileNavIcon) els.mobileNavIcon.textContent = open ? '✕' : '☰';
+    });
+
+    els.navBar.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeNav);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) closeNav();
+    });
+  }
+
+  if (els.btnScrollTop) {
+    const updateScrollBtn = () => {
+      els.btnScrollTop.hidden = window.scrollY <= 200;
+    };
+    window.addEventListener('scroll', updateScrollBtn, { passive: true });
+    els.btnScrollTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    updateScrollBtn();
+  }
+
+  if (els.bgMusic && els.btnMusicToggle) {
+    let isPlaying = false;
+    els.bgMusic.volume = 0.1;
+
+    const syncMusicUI = () => {
+      if (els.volumeSlider) els.volumeSlider.hidden = !isPlaying;
+      if (els.iconMusicOff) els.iconMusicOff.hidden = isPlaying;
+      if (els.iconMusicOn) els.iconMusicOn.hidden = !isPlaying;
+      els.btnMusicToggle.setAttribute('aria-label', isPlaying ? 'Pausar música' : 'Tocar música');
+    };
+
+    els.btnMusicToggle.addEventListener('click', () => {
+      if (isPlaying) {
+        els.bgMusic.pause();
+        isPlaying = false;
+        syncMusicUI();
+      } else {
+        els.bgMusic.play().then(() => {
+          isPlaying = true;
+          syncMusicUI();
+        }).catch(() => {
+          showToast('Não foi possível reproduzir a música.');
+        });
+      }
+    });
+
+    if (els.volumeSlider) {
+      els.volumeSlider.addEventListener('input', () => {
+        els.bgMusic.volume = Number(els.volumeSlider.value);
+      });
+    }
+
+    syncMusicUI();
+  }
+}
+
 async function init() {
+  initSiteChrome();
   state.staffMode = detectInitialStaffMode();
   els.staffBanner.hidden = !state.staffMode;
   els.toggleStaffBtn.textContent = state.staffMode

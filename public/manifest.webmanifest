@@ -4,13 +4,13 @@
   "description": "Encontre e compre suas fotos de eventos da Mazinha Fotografias no Banlek.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#FAF8F5",
-  "theme_color": "#16181D",
+  "background_color": "#f3e6e6",
+  "theme_color": "#c77b7b",
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "https://d2hk32cswy6zx7.cloudfront.net/fotografos/v2_6282e0ee-a52e-4a95-8236-03ebc029641d.png",
-      "sizes": "192x192",
+      "src": "./assets/apple-touch-icon.png",
+      "sizes": "180x180",
       "type": "image/png"
     }
   ]
