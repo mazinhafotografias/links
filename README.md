@@ -22,8 +22,9 @@ Página de links própria da **Mazinha Fotografias** (substituindo o Linktree) q
 4. Vá em **Settings → Actions → General → Workflow permissions**:
    - Marque **Read and write permissions** e salve.
 5. Na aba **Actions**, clique em **Sincronizar Banlek e Publicar Página → Run workflow** (ou aguarde o push inicial finalizar).
-6. Pronto! O link oficial da sua página ficará em:
-   `https://<seu-usuario>.github.io/<nome-do-repositorio>/`
+6. Pronto! Os links oficiais ficam no ar em:
+   - **Página para clientes:** `https://mazinhafotografias.com.br/links/`
+   - **Modo Atendimento (Equipe):** `https://mazinhafotografias.com.br/links/?equipe=1`
 
 ## Dica para facilitar ainda mais o dia a dia
 
