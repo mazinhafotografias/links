@@ -1,4 +1,6 @@
 const STORAGE_STAFF_KEY = 'mazinha_staff_mode';
+const MUSIC_STORAGE_KEY = 'mazinha_music_state';
+const MUSIC_RESUME_WINDOW_MS = 30 * 60 * 1000;
 const PAGE_SIZE = 12;
 
 const MONTHS_PT = [
@@ -41,6 +43,7 @@ const els = {
   linkBanlek: document.getElementById('link-banlek'),
   linkFacebook: document.getElementById('link-facebook'),
   navBar: document.getElementById('nav-bar'),
+  navEventos: document.getElementById('nav-eventos'),
   btnMobileNav: document.getElementById('btn-mobile-nav'),
   mobileNavIcon: document.getElementById('mobile-nav-icon'),
   btnScrollTop: document.getElementById('btn-scroll-top'),
@@ -185,6 +188,12 @@ function setStaffMode(enabled, persist = true) {
         localStorage.setItem(STORAGE_STAFF_KEY, '1');
       } else {
         localStorage.removeItem(STORAGE_STAFF_KEY);
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('equipe') || url.searchParams.has('atendimento')) {
+          url.searchParams.delete('equipe');
+          url.searchParams.delete('atendimento');
+          window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+        }
       }
     } catch {
       // Ignore storage errors in private browsing
@@ -480,27 +489,89 @@ function initSiteChrome() {
     updateScrollBtn();
   }
 
-  if (els.bgMusic && els.btnMusicToggle) {
-    let isPlaying = false;
-    els.bgMusic.volume = 0.1;
+  if (els.navEventos) {
+    els.navEventos.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (state.staffMode) {
+        setStaffMode(false);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 
-    const syncMusicUI = () => {
-      if (els.volumeSlider) els.volumeSlider.hidden = !isPlaying;
-      if (els.iconMusicOff) els.iconMusicOff.hidden = isPlaying;
-      if (els.iconMusicOn) els.iconMusicOn.hidden = !isPlaying;
-      els.btnMusicToggle.setAttribute('aria-label', isPlaying ? 'Pausar música' : 'Tocar música');
+  if (els.bgMusic && els.btnMusicToggle) {
+    let lastSaveAt = 0;
+    let pendingResumeHandler = null;
+
+    const clearPendingResume = () => {
+      if (!pendingResumeHandler) return;
+      window.removeEventListener('pointerdown', pendingResumeHandler);
+      window.removeEventListener('keydown', pendingResumeHandler);
+      pendingResumeHandler = null;
     };
 
+    const readMusicState = () => {
+      try {
+        const raw = localStorage.getItem(MUSIC_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const saveMusicState = (playingOverride = null) => {
+      const playing = playingOverride !== null ? Boolean(playingOverride) : !els.bgMusic.paused;
+      try {
+        localStorage.setItem(
+          MUSIC_STORAGE_KEY,
+          JSON.stringify({
+            playing,
+            volume: Number(els.bgMusic.volume),
+            currentTime: Number.isFinite(els.bgMusic.currentTime) ? els.bgMusic.currentTime : 0,
+            updatedAt: Date.now(),
+          })
+        );
+      } catch {
+        // Ignora erro de storage em navegação privada
+      }
+    };
+
+    const syncMusicUI = () => {
+      const playing = !els.bgMusic.paused;
+      if (els.volumeSlider) els.volumeSlider.hidden = !playing;
+      if (els.iconMusicOff) els.iconMusicOff.classList.toggle('is-hidden', playing);
+      if (els.iconMusicOn) els.iconMusicOn.classList.toggle('is-hidden', !playing);
+      els.btnMusicToggle.setAttribute('aria-label', playing ? 'Pausar música' : 'Tocar música');
+    };
+
+    els.bgMusic.addEventListener('play', syncMusicUI);
+    els.bgMusic.addEventListener('pause', syncMusicUI);
+    els.bgMusic.addEventListener('timeupdate', () => {
+      const now = Date.now();
+      if (now - lastSaveAt >= 1000) {
+        lastSaveAt = now;
+        saveMusicState(true);
+      }
+    });
+
+    window.addEventListener('pagehide', () => saveMusicState());
+    window.addEventListener('beforeunload', () => saveMusicState());
+
     els.btnMusicToggle.addEventListener('click', () => {
-      if (isPlaying) {
+      clearPendingResume();
+      if (!els.bgMusic.paused) {
         els.bgMusic.pause();
-        isPlaying = false;
         syncMusicUI();
+        saveMusicState(false);
       } else {
+        if (els.volumeSlider) {
+          els.bgMusic.volume = Number(els.volumeSlider.value);
+        }
         els.bgMusic.play().then(() => {
-          isPlaying = true;
           syncMusicUI();
+          saveMusicState(true);
         }).catch(() => {
+          syncMusicUI();
           showToast('Não foi possível reproduzir a música.');
         });
       }
@@ -509,6 +580,75 @@ function initSiteChrome() {
     if (els.volumeSlider) {
       els.volumeSlider.addEventListener('input', () => {
         els.bgMusic.volume = Number(els.volumeSlider.value);
+        saveMusicState();
+      });
+    }
+
+    // Restaura volume e continua tocando do mesmo ponto ao navegar entre o site principal e /links
+    const saved = readMusicState();
+    const initialVolume =
+      saved && typeof saved.volume === 'number' && !Number.isNaN(saved.volume)
+        ? Math.min(1, Math.max(0, saved.volume))
+        : 0.1;
+
+    els.bgMusic.volume = initialVolume;
+    if (els.volumeSlider) {
+      els.volumeSlider.value = String(initialVolume);
+    }
+
+    const shouldResume =
+      saved &&
+      saved.playing === true &&
+      typeof saved.updatedAt === 'number' &&
+      Date.now() - saved.updatedAt < MUSIC_RESUME_WINDOW_MS;
+
+    if (shouldResume) {
+      const targetTime = typeof saved.currentTime === 'number' && saved.currentTime > 0 ? saved.currentTime : 0;
+      if (targetTime > 0 && els.bgMusic.readyState < 1) {
+        els.bgMusic.addEventListener(
+          'loadedmetadata',
+          () => {
+            try {
+              els.bgMusic.currentTime = Math.min(targetTime, Math.max(0, (els.bgMusic.duration || targetTime) - 0.5));
+            } catch {
+              // Ignora se ainda não disponível
+            }
+          },
+          { once: true }
+        );
+      } else if (targetTime > 0) {
+        try {
+          els.bgMusic.currentTime = targetTime;
+        } catch {
+          // Ignora
+        }
+      }
+
+      els.bgMusic.play().then(() => {
+        syncMusicUI();
+        saveMusicState(true);
+      }).catch(() => {
+        syncMusicUI();
+        pendingResumeHandler = (event) => {
+          if (event.target && event.target.closest && event.target.closest('#btn-music-toggle')) {
+            clearPendingResume();
+            return;
+          }
+          clearPendingResume();
+          if (targetTime > 0 && els.bgMusic.currentTime < 1) {
+            try {
+              els.bgMusic.currentTime = targetTime;
+            } catch {
+              // Ignora
+            }
+          }
+          els.bgMusic.play().then(() => {
+            syncMusicUI();
+            saveMusicState(true);
+          }).catch(() => {});
+        };
+        window.addEventListener('pointerdown', pendingResumeHandler, { once: true });
+        window.addEventListener('keydown', pendingResumeHandler, { once: true });
       });
     }
 
