@@ -25,7 +25,7 @@ const FALLBACK_PROFILE = {
   whatsappNumber: '5588999563800',
   instagramUrl: 'https://instagram.com/mazinhafotografias',
   instagramHandle: '@mazinhafotografias',
-  facebookUrl: 'https://facebook.com/mazinha.nogueira',
+  facebookUrl: 'https://www.facebook.com/mazinha.nogueira?locale=pt_BR',
   logoUrl: 'https://d2hk32cswy6zx7.cloudfront.net/fotografos/v2_1750a809-84b9-450b-b7b0-6158d4f93125.png',
   avatarUrl: 'https://d2hk32cswy6zx7.cloudfront.net/fotografos/v2_129d60c9-7f58-4b29-a2f4-df581aa2482e.jpg',
   faviconUrl: 'https://d2hk32cswy6zx7.cloudfront.net/fotografos/v2_6282e0ee-a52e-4a95-8236-03ebc029641d.png',
@@ -157,9 +157,9 @@ function extractProfileFromHtml(html) {
     profile.instagramHandle = `@${igMatch[1]}`;
   }
 
-  const fbMatch = html.match(/https:\/\/facebook\.com\/([a-zA-Z0-9._-]+)/);
+  const fbMatch = html.match(/https:\/\/(?:www\.)?facebook\.com\/([a-zA-Z0-9._-]+)/);
   if (fbMatch) {
-    profile.facebookUrl = `https://facebook.com/${fbMatch[1]}`;
+    profile.facebookUrl = `https://www.facebook.com/${fbMatch[1]}?locale=pt_BR`;
   }
 
   return profile;
