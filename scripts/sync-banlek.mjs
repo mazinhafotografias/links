@@ -289,6 +289,18 @@ function readPreviousData() {
 }
 
 async function main() {
+  const stampOnly = process.argv.includes('--stamp-only');
+  if (stampOnly) {
+    const previous = readPreviousData();
+    if (!previous) {
+      throw new Error('events.json não encontrado para atualizar o horário.');
+    }
+    previous.updatedAt = new Date().toISOString();
+    fs.writeFileSync(OUTPUT_PATH, JSON.stringify(previous, null, 2) + '\n', 'utf8');
+    console.log(`Horário de verificação atualizado em ${path.relative(ROOT_DIR, OUTPUT_PATH)}: ${previous.updatedAt}`);
+    return;
+  }
+
   const forceWrite = process.argv.includes('--force');
   console.log(`Sincronizando eventos do Banlek para "${CONFIG.slug}"...`);
 

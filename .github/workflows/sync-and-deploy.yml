@@ -45,6 +45,9 @@ jobs:
             echo "Sem novos eventos para commitar."
           fi
 
+      - name: Atualizar horário da última verificação para publicação
+        run: node scripts/sync-banlek.mjs --stamp-only
+
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
         with:

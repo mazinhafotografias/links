@@ -712,7 +712,8 @@ async function init() {
   });
 
   try {
-    const res = await fetch('./data/events.json', { cache: 'no-cache' });
+    const cacheBust = Math.floor(Date.now() / 60000);
+    const res = await fetch(`./data/events.json?t=${cacheBust}`, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
