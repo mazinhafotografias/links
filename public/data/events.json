@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21T16:30:49.019Z",
-  "totalEvents": 36,
+  "updatedAt": "2026-12-22T04:01:56.311Z",
+  "totalEvents": 37,
   "profile": {
     "name": "Mazinha Fotografias",
     "slug": "mazinhafotografias",
@@ -17,6 +17,21 @@
     "faviconUrl": "https://d2hk32cswy6zx7.cloudfront.net/fotografos/v2_6282e0ee-a52e-4a95-8236-03ebc029641d.png"
   },
   "events": [
+    {
+      "id": 2993877,
+      "slug": "2daed5-encerramento-cesc-2026",
+      "title": "Encerramento CESC 2026",
+      "url": "https://banlek.com/album/2daed5-encerramento-cesc-2026",
+      "date": "2026-12-19 17:00:00",
+      "dateIso": "2026-12-19",
+      "cover": "https://d2hk32cswy6zx7.cloudfront.net/1e0efdaf700936836e6ddc4093508580/v2_1274df63-6783-4d17-9e9c-2c5a37f6b71c.jpg",
+      "coverFull": "https://d2hk32cswy6zx7.cloudfront.net/1e0efdaf700936836e6ddc4093508580/v2_1274df63-6783-4d17-9e9c-2c5a37f6b71c.jpg",
+      "category": "Eventos",
+      "tag": "Formaturas & ABC",
+      "location": "Quixadá - CE",
+      "facial": true,
+      "free": false
+    },
     {
       "id": 2961448,
       "slug": "2d3028-crisma-paroquia-sao-joao-batista-e-santa-edwiges-13-12-2026",
