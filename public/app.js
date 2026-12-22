@@ -43,6 +43,7 @@ const els = {
   linkBanlek: document.getElementById('link-banlek'),
   linkFacebook: document.getElementById('link-facebook'),
   navBar: document.getElementById('nav-bar'),
+  navTrabalhos: document.getElementById('nav-trabalhos'),
   navEventos: document.getElementById('nav-eventos'),
   btnMobileNav: document.getElementById('btn-mobile-nav'),
   mobileNavIcon: document.getElementById('mobile-nav-icon'),
@@ -489,14 +490,19 @@ function initSiteChrome() {
     updateScrollBtn();
   }
 
+  const handleSamePageLinks = (event) => {
+    event.preventDefault();
+    if (state.staffMode) {
+      setStaffMode(false);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   if (els.navEventos) {
-    els.navEventos.addEventListener('click', (event) => {
-      event.preventDefault();
-      if (state.staffMode) {
-        setStaffMode(false);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    els.navEventos.addEventListener('click', handleSamePageLinks);
+  }
+  if (els.navTrabalhos) {
+    els.navTrabalhos.addEventListener('click', handleSamePageLinks);
   }
 
   if (els.bgMusic && els.btnMusicToggle) {
